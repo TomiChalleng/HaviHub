@@ -6,8 +6,9 @@ import { useApp } from '../lib/store.jsx';
 import { call } from '../lib/api.js';
 import { t } from '../lib/i18n.js';
 import { formatCount, timeAgo } from '../lib/format.js';
-import { TYPE_TABS, TYPE_ICON, SOURCE_OPTIONS, useInstaller, cfKeyMissingBanner, ServiceDownNote } from './browseShared.jsx';
+import { TYPE_TABS, SOURCE_OPTIONS, useInstaller, cfKeyMissingBanner, ServiceDownNote } from './browseShared.jsx';
 import { MrTabs } from '../modrinth/MrInstance.jsx';
+import { MR_TYPE_ICON } from '../modrinth/MrBrowse.jsx';
 import { SafeImg, probe, isBad, useBrokenImages } from '../lib/images.jsx';
 import { cacheGet, cachePut } from '../lib/pageCache.js';
 
@@ -247,7 +248,7 @@ export default function Discover() {
     <div className={`page discover ${mr ? 'mr-discover' : ''}`}>
       <div className="discover-top">
         {/* the same kinds, in the same order, as Explore */}
-        {mr ? <MrTabs tour="types" value={type} onChange={setType} tabs={TYPE_TABS().map((x) => ({ ...x, icon: TYPE_ICON[x.value] }))} /> : <Tabs tour="types" value={type} onChange={setType} tabs={TYPE_TABS()} />}
+        {mr ? <MrTabs tour="types" value={type} onChange={setType} tabs={TYPE_TABS().map((x) => ({ ...x, icon: MR_TYPE_ICON[x.value] }))} /> : <Tabs tour="types" value={type} onChange={setType} tabs={TYPE_TABS()} />}
         <span className="spacer" />
         <span className="muted">{t('Buscar en:')}</span>
         <Pills value={source} onChange={(v) => app.updateConfig({ discoverSource: v })} options={SOURCE_OPTIONS()} tour="sources" />

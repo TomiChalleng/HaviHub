@@ -4,7 +4,7 @@
 // (see shared/compat.js).
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Icon from '../components/Icon.jsx';
-import { Checkbox, Spinner, Toggle, Pills, useDebounced, envInfo } from '../components/ui.jsx';
+import { Spinner, Toggle, Pills, useDebounced, envInfo } from '../components/ui.jsx';
 import { Popover, MenuItem, useMenu } from '../components/Menu.jsx';
 import InstanceImage, { LoaderIcon } from '../components/InstanceImage.jsx';
 import BrandLogo from '../components/BrandLogo.jsx';
@@ -12,30 +12,61 @@ import { useApp } from '../lib/store.jsx';
 import { call } from '../lib/api.js';
 import { t } from '../lib/i18n.js';
 import { formatCount, timeAgo } from '../lib/format.js';
-import { TYPE_TABS, TYPE_ICON, SOURCE_OPTIONS, BROWSE_SORTS, useInstalled, isInstalled, useInstaller, useProjectSearch, cfKeyMissingBanner, ServiceDownNote } from '../pages/browseShared.jsx';
+import { TYPE_TABS, SOURCE_OPTIONS, BROWSE_SORTS, useInstalled, isInstalled, useInstaller, useProjectSearch, cfKeyMissingBanner, ServiceDownNote } from '../pages/browseShared.jsx';
 import { typesFor, searchFiltersFor, versionCompatible, compatIssue } from '../../shared/compat.js';
 import { compatText } from '../lib/compatText.js';
 import { SidebarPortal } from './MrShell.jsx';
 import { MrTabs } from './MrInstance.jsx';
 import { loaderText } from './MrHome.jsx';
 import { SafeImg } from '../lib/images.jsx';
+import { IC } from './mrsize.js';
 
 const LOADERS = ['fabric', 'forge', 'neoforge', 'quilt'];
 const LOADER_NAME = { fabric: 'Fabric', forge: 'Forge', neoforge: 'NeoForge', quilt: 'Quilt' };
+// Modrinth's project type icons (the CurseForge layout keeps browseShared's TYPE_ICON)
+export const MR_TYPE_ICON = { modpack: 'packageOpen', mod: 'box', resourcepack: 'paintbrush', shader: 'glasses', datapack: 'braces', world: 'map' };
+const TYPE_ICON = MR_TYPE_ICON;
 
-function FilterSection({ title, children, open: initial = true }) {
+// a filter group in the sidebar (search/SearchSidebarFilter.vue): a header
+// that folds it, showing what is chosen while folded
+function FilterSection({ title, children, summary = [], open: initial = true }) {
   const [open, setOpen] = useState(initial);
   return (
-    <section className="mr-side-section mr-filter">
-      <button className="mr-side-toggle" onClick={() => setOpen((o) => !o)} aria-expanded={open}>
-        <h3>{title}</h3>
-        <Icon name={open ? 'chevronUp' : 'chevronDown'} size={18} />
+    <section className={`mr-filter ${open ? 'open' : ''}`}>
+      <button className="mr-filter-head" onClick={() => setOpen((o) => !o)} aria-expanded={open}>
+        <span className="mr-filter-title">
+          <h3>{title}</h3>
+          <Icon name="dropdown" size={IC.s5} className="mr-chevron" />
+        </span>
+        {!open && summary.length ? (
+          <span className="mr-filter-summary">
+            {summary.map((x) => (
+              <span key={x}>{x}</span>
+            ))}
+          </span>
+        ) : null}
       </button>
-      {open ? <div className="mr-filter-body">{children}</div> : null}
+      <div className="mr-collapse" inert={open ? undefined : ''}>
+        <div>
+          <div className="mr-filter-body">{children}</div>
+        </div>
+      </div>
     </section>
   );
 }
 
+// one option (search/SearchFilterOption.vue): a row that lights up when
+// chosen, with a check showing on hover
+function FilterOption({ on, onClick, children }) {
+  return (
+    <button className={`mr-filter-opt ${on ? 'on' : ''}`} onClick={onClick} aria-pressed={on}>
+      <span className="mr-filter-opt-label">{children}</span>
+      <Icon name="check" size={IC.s4} className="mr-filter-opt-check" />
+    </button>
+  );
+}
+
+// a search result (project/card/ProjectCard.vue, list layout)
 function ResultCard({ p, instance, installed, busy, onInstall, onOpen, issue }) {
   const updated = p.updated ? Date.parse(p.updated) : 0;
   const env = p.type === 'mod' ? envInfo(p.env) : null;
@@ -45,8 +76,8 @@ function ResultCard({ p, instance, installed, busy, onInstall, onOpen, issue }) 
   const max = env ? 4 : 5;
   const tags = { shown: all.slice(0, max), more: Math.max(0, all.length - max), hidden: all.slice(max).map((x) => (x.loader ? LOADER_NAME[x.loader] : x.category)).join(', ') };
   return (
-    <div className="mr-card mr-result" role="link" tabIndex={0} onClick={onOpen} onKeyDown={(e) => e.key === 'Enter' && onOpen()}>
-      <SafeImg className="mr-result-icon" src={p.icon} loading="lazy" fallback={<span className="mr-result-icon ph"><Icon name={TYPE_ICON[p.type] || 'box'} size={36} /></span>} />
+    <div className="mr-result" role="link" tabIndex={0} onClick={onOpen} onKeyDown={(e) => e.key === 'Enter' && onOpen()}>
+      <SafeImg className="mr-result-icon" src={p.icon} loading="lazy" fallback={<span className="mr-result-icon ph"><Icon name={TYPE_ICON[p.type] || 'box'} size={IC.s6 * 1.5} /></span>} />
       <div className="mr-result-info">
         <div className="mr-result-title">
           <strong>{p.title}</strong>
@@ -56,67 +87,69 @@ function ResultCard({ p, instance, installed, busy, onInstall, onOpen, issue }) 
       </div>
       <div className="mr-result-actions" onClick={(e) => e.stopPropagation()}>
         {installed ? (
-          <span className="mr-installed">
-            <Icon name="check" size={16} />
+          <button className="mr-btn" disabled>
+            <Icon name="check" size={IC.s5} />
             {t('Instalado')}
-          </span>
+          </button>
         ) : issue ? (
           // can't go into this profile (its filters were removed): say why
           <span className="mr-incompat" data-tip={compatText(issue)} data-tip-pos="left">
             <button className="mr-btn" disabled>
-              <Icon name="xCircle" size={17} />
+              <Icon name="xCircle" size={IC.s5} />
               {t('No compatible')}
             </button>
           </span>
         ) : (
           <button className="mr-btn brand" disabled={busy} onClick={onInstall}>
-            {busy ? <Spinner size={16} /> : <Icon name="download" size={17} />}
+            {busy ? <Spinner size={IC.s5} /> : <Icon name="download" size={IC.s5} />}
             {instance || p.type !== 'modpack' ? t('Instalar') : t('Instalar modpack')}
           </button>
         )}
       </div>
       <div className="mr-result-stats">
-        <span data-tip={t('Descargas')}>
-          <Icon name="download" size={16} />
-          {formatCount(p.downloads)}
-        </span>
-        {p.follows !== undefined ? (
-          <span data-tip={t('Seguidores')}>
-            <Icon name="heart" size={16} />
-            {formatCount(p.follows)}
+        <span className="mr-result-numbers">
+          <span data-tip={t('Descargas')}>
+            <Icon name="download" size={IC.s5} />
+            {formatCount(p.downloads)}
           </span>
-        ) : null}
+          {p.follows !== undefined ? (
+            <span data-tip={t('Seguidores')}>
+              <Icon name="heart" size={IC.s5} />
+              {formatCount(p.follows)}
+            </span>
+          ) : null}
+        </span>
         {updated ? (
           // only how long ago, as Modrinth's list does ("Updated …" in its tooltip)
-          <small data-tip={t('Actualizado {when}', { when: timeAgo(updated).toLowerCase() })}>
-            <Icon name="history" size={14} />
+          <span className="mr-result-date" data-tip={t('Actualizado {when}', { when: timeAgo(updated).toLowerCase() })}>
+            <Icon name="history" size={IC.s5} />
             {timeAgo(updated)}
-          </small>
+          </span>
         ) : null}
       </div>
       <div className="mr-result-tags">
-        <BrandLogo brand={p.source} size={16} />
+        <BrandLogo brand={p.source} size={IC.s4} />
         {env ? (
           // where it goes: in the game, on the server, or on both (like Modrinth's own list)
-          <span className="mr-tag env" data-tip={env.tip}>
-            <Icon name={env.icon} size={16} />
+          <span className="mr-chip env" data-tip={env.tip}>
+            <Icon name={env.icon} size={IC.s4} />
             {env.short}
           </span>
         ) : null}
         {tags.shown.map((x) =>
           x.loader ? (
-            <span key={`l:${x.loader}`} className={`mr-tag loader loader-${x.loader}`}>
-              <LoaderIcon loader={x.loader} size={16} />
+            <span key={`l:${x.loader}`} className={`mr-chip loader loader-${x.loader}`}>
+              <LoaderIcon loader={x.loader} size={IC.s4} />
               {LOADER_NAME[x.loader]}
             </span>
           ) : (
-            <span key={`c:${x.category}`} className="mr-tag">
+            <span key={`c:${x.category}`} className="mr-chip">
               {x.category}
             </span>
           ),
         )}
         {tags.more ? (
-          <span className="mr-tag" data-tip={tags.hidden}>
+          <span className="mr-chip" data-tip={tags.hidden}>
             +{tags.more}
           </span>
         ) : null}
@@ -146,7 +179,7 @@ function ProfileFilterNote({ instance, type, version, loader, defVersion, defLoa
   if (!text && !info && !changed) return null;
   return (
     <div className="mr-locked">
-      <Icon name={text || changed ? 'filter' : 'info'} size={16} />
+      <Icon name={text || changed ? 'filter' : 'info'} size={IC.s5} />
       <span>{text || (changed ? t('Filtros cambiados: también se muestra lo que no es compatible con este perfil') : info)}</span>
       {text ? (
         <button className="mr-link" onClick={onClear}>
@@ -267,36 +300,40 @@ export default function MrBrowse() {
     <div className="mr-page mr-browse">
       {instance ? (
         <div className="mr-install-head">
-          <button className="mr-icon-btn round" onClick={() => app.navigate({ page: 'instance', id: instance.id })} aria-label={t('Volver al perfil')} data-tip={t('Volver al perfil')}>
-            <Icon name="arrowLeft" size={18} />
+          <button className="mr-icon-btn xl" onClick={() => app.navigate({ page: 'instance', id: instance.id })} aria-label={t('Volver al perfil')} data-tip={t('Volver al perfil')}>
+            <Icon name="arrowLeft" size={IC.s6} />
           </button>
-          <InstanceImage instance={instance} res={128} />
-          <span className="mr-install-text">
-            <small>{t('Agregando contenido a')}</small>
-            <strong>{instance.name}</strong>
+          <span className="mr-install-art">
+            <InstanceImage instance={instance} res={128} />
           </span>
-          <span className="mr-chip">
-            {loaderText(instance)} {instance.mcVersion}
+          <span className="mr-install-text">
+            <strong title={instance.name}>{instance.name}</strong>
+            <span className="mr-inst-meta">
+              <span className="mr-meta-item">
+                <LoaderIcon loader={instance.loader} size={IC.s5} />
+                {loaderText(instance)} {instance.mcVersion}
+              </span>
+            </span>
           </span>
         </div>
       ) : null}
       <MrTabs tour="types" value={type} onChange={setType} tabs={typeTabs.map((x) => ({ value: x.value, label: x.label, icon: TYPE_ICON[x.value] }))} />
       <div className="mr-search lg">
-        <Icon name="search" size={20} />
+        <Icon name="search" size={IC.s5} />
         <input autoFocus value={query} maxLength={120} placeholder={t('Buscar {type}…', { type: typeLabel.toLowerCase() })} onChange={(e) => setQuery(e.target.value)} onKeyDown={(e) => e.key === 'Escape' && setQuery('')} />
         {query ? (
-          <button className="mr-icon-btn quiet" aria-label={t('Borrar')} onClick={() => setQuery('')}>
-            <Icon name="x" size={18} />
+          <button className="mr-input-clear" aria-label={t('Borrar')} onClick={() => setQuery('')}>
+            <Icon name="x" size={IC.s4} />
           </button>
         ) : null}
       </div>
       <div className="mr-browse-bar" data-tour="filters">
-        <button ref={sortMenu.anchor} className="mr-combo" onClick={sortMenu.toggle}>
+        <button ref={sortMenu.anchor} className={`mr-combo w16 ${sortMenu.open ? 'open' : ''}`} onClick={sortMenu.toggle}>
           <span className="mr-combo-prefix">{t('Ordenar por:')}</span>
-          {(BROWSE_SORTS().find((s) => s.value === sort) || BROWSE_SORTS()[0]).label}
-          <Icon name="chevronDown" size={16} />
+          <span className="mr-combo-value">{(BROWSE_SORTS().find((s) => s.value === sort) || BROWSE_SORTS()[0]).label}</span>
+          <Icon name="chevronLeft" size={IC.s5} className="mr-combo-chevron" />
         </button>
-        <Popover anchor={sortMenu.anchor} open={sortMenu.open} onClose={sortMenu.close} className="menu mr-pop">
+        <Popover anchor={sortMenu.anchor} open={sortMenu.open} onClose={sortMenu.close} matchWidth className="menu mr-pop mr-combo-pop">
           {BROWSE_SORTS().map((s) => (
             <MenuItem key={s.value} label={s.label} checked={sort === s.value} onClick={() => (sortMenu.close(), setSort(s.value))} />
           ))}
@@ -308,7 +345,7 @@ export default function MrBrowse() {
       {instance ? <ProfileFilterNote instance={instance} type={type} version={version} loader={loader} defVersion={defVersion} defLoader={defLoader} olderMaps={olderMaps} changed={changed} onClear={clearProfileFilters} onReset={resetFilters} /> : null}
       {cfBanner && source !== 'modrinth' ? (
         <div className="mr-notice warn">
-          <Icon name="alert" size={18} />
+          <Icon name="alert" size={IC.s5} />
           <span>{cfBanner.text}</span>
           <button className="mr-btn" onClick={cfBanner.action}>
             {t('Configurar')}
@@ -322,7 +359,7 @@ export default function MrBrowse() {
         </div>
       ) : !results.length ? (
         <div className="mr-empty">
-          <Icon name="search" size={36} />
+          <Icon name="search" size={IC.s6 * 1.5} />
           <strong>{t('Sin resultados')}</strong>
           <span>{t('Prueba con otras palabras o quita algunos filtros.')}</span>
         </div>
@@ -344,59 +381,53 @@ export default function MrBrowse() {
             );
           })}
           <div ref={sentinel} className="ac-sentinel">
-            {search.hasMore && search.loading ? <Spinner size={22} /> : null}
+            {search.hasMore && search.loading ? <Spinner size={IC.s6} /> : null}
           </div>
         </div>
       )}
 
       <SidebarPortal>
         {instance ? (
-          <section className="mr-side-section">
+          <section className="mr-side-section mr-filter-switch">
             <label className="mr-side-switch">
               <span>{t('Ocultar ya descargados')}</span>
-              <Toggle checked={hideInstalled} onChange={setHideInstalled} />
+              <span className="mr-toggle-sm">
+                <Toggle checked={hideInstalled} onChange={setHideInstalled} />
+              </span>
             </label>
           </section>
         ) : null}
         {type !== 'world' ? (
-          <FilterSection title={t('Versión del juego')}>
-            <div className="mr-filter-list">
-              <label className="mr-check">
-                <Checkbox checked={!version} onChange={() => setVersion('')} label={t('Todas')} />
-              </label>
-              {(version && !versionsShown.includes(version) ? [version, ...versionsShown] : versionsShown).map((v) => (
-                <label key={v} className="mr-check">
-                  <Checkbox checked={version === v} onChange={(on) => setVersion(on ? v : '')} label={instance && v === instance.mcVersion ? <ProfileMark text={v} hint={t('la del perfil')} /> : v} />
-                </label>
-              ))}
-              {gameVersions.length > 12 ? (
-                <button className="mr-link" onClick={() => setShowAllVersions((s) => !s)}>
-                  {showAllVersions ? t('Ver menos') : t('Ver todas')}
-                </button>
-              ) : null}
-            </div>
+          <FilterSection title={t('Versión del juego')} summary={version ? [version] : []}>
+            {(version && !versionsShown.includes(version) ? [version, ...versionsShown] : versionsShown).map((v) => (
+              <FilterOption key={v} on={version === v} onClick={() => setVersion(version === v ? '' : v)}>
+                {instance && v === instance.mcVersion ? <ProfileMark text={v} hint={t('la del perfil')} /> : v}
+              </FilterOption>
+            ))}
+            {gameVersions.length > 12 ? (
+              <button className="mr-filter-more" onClick={() => setShowAllVersions((x) => !x)}>
+                {showAllVersions ? t('Ver menos') : t('Ver todas')}
+              </button>
+            ) : null}
           </FilterSection>
         ) : null}
         {usesLoader ? (
-          <FilterSection title={t('Cargador')}>
-            <div className="mr-filter-list">
-              {LOADERS.map((l) => (
-                <label key={l} className="mr-check">
-                  <Checkbox checked={loader === l} onChange={(on) => setLoader(on ? l : '')} label={instance && l === profileLoader ? <ProfileMark text={LOADER_NAME[l]} hint={t('el del perfil')} /> : LOADER_NAME[l]} />
-                </label>
-              ))}
-            </div>
+          <FilterSection title={t('Cargador')} summary={loader ? [LOADER_NAME[loader]] : []}>
+            {LOADERS.map((l) => (
+              <FilterOption key={l} on={loader === l} onClick={() => setLoader(loader === l ? '' : l)}>
+                <LoaderIcon loader={l} size={IC.s4} />
+                {instance && l === profileLoader ? <ProfileMark text={LOADER_NAME[l]} hint={t('el del perfil')} /> : LOADER_NAME[l]}
+              </FilterOption>
+            ))}
           </FilterSection>
         ) : null}
         {catGroups.map(([header, cats]) => (
-          <FilterSection key={header || 'cats'} title={{ categories: t('Categorías'), features: t('Características'), resolutions: t('Resoluciones'), 'performance impact': t('Impacto en el rendimiento') }[header] || (header ? header.charAt(0).toUpperCase() + header.slice(1) : t('Categorías'))}>
-            <div className="mr-filter-list">
-              {cats.map((c) => (
-                <label key={c.id} className="mr-check">
-                  <Checkbox checked={categories.includes(c.id)} onChange={(v) => toggleCat(c.id, v)} label={c.name} />
-                </label>
-              ))}
-            </div>
+          <FilterSection key={header || 'cats'} title={{ categories: t('Categorías'), features: t('Características'), resolutions: t('Resoluciones'), 'performance impact': t('Impacto en el rendimiento') }[header] || (header ? header.charAt(0).toUpperCase() + header.slice(1) : t('Categorías'))} summary={cats.filter((c) => categories.includes(c.id)).map((c) => c.name)}>
+            {cats.map((c) => (
+              <FilterOption key={c.id} on={categories.includes(c.id)} onClick={() => toggleCat(c.id, !categories.includes(c.id))}>
+                {c.name}
+              </FilterOption>
+            ))}
           </FilterSection>
         ))}
       </SidebarPortal>
