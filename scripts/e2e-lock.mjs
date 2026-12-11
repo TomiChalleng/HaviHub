@@ -59,15 +59,15 @@ for (const layout of ['curseforge', 'modrinth']) {
       await page.locator('.mr-tab', { hasText: 'Registros' }).click();
       await page.locator('.mr-tab', { hasText: 'Contenido' }).click();
       row = () => page.locator('.mr-tr', { hasText: 'AppleSkin' });
-      await page.waitForSelector('.mr-tr .mr-icon-btn.brand');
+      await page.waitForSelector('.mr-tr .mr-icon-btn[aria-label="Actualizar"]');
     }
-    check(`${layout}: AppleSkin has an update`, (await row().locator(layout === 'curseforge' ? 'button:has-text("Actualizar")' : '.mr-icon-btn.brand').count()) === 1);
+    check(`${layout}: AppleSkin has an update`, (await row().locator(layout === 'curseforge' ? 'button:has-text("Actualizar")' : '.mr-icon-btn[aria-label="Actualizar"]').count()) === 1);
     await row().click({ button: 'right', position: { x: 300, y: 20 } });
     await page.locator('.menu-item', { hasText: 'Fijar versión (no actualizar)' }).click();
     await page.waitForSelector(layout === 'curseforge' ? '.locked-pill' : '.mr-pinned');
     await page.waitForTimeout(600);
     await page.screenshot({ path: path.join(out, `${layout}-locked.png`) });
-    check(`${layout}: no update offered once locked`, (await row().locator(layout === 'curseforge' ? 'button:has-text("Actualizar")' : '.mr-icon-btn.brand').count()) === 0);
+    check(`${layout}: no update offered once locked`, (await row().locator(layout === 'curseforge' ? 'button:has-text("Actualizar")' : '.mr-icon-btn[aria-label="Actualizar"]').count()) === 0);
     const idx = path.join(data, 'instances', '26.2 Vanilla', 'minecraft', 'mods', '.index');
     const toml = fs.readdirSync(idx).filter((f) => f.endsWith('.pw.toml')).map((f) => fs.readFileSync(path.join(idx, f), 'utf8')).find((x) => /appleskin/i.test(x));
     check(`${layout}: the lock is in the metadata`, /x-prismlauncher-lock-update = true/.test(toml || ''));
