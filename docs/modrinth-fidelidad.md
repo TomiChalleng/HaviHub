@@ -558,3 +558,15 @@ anota el componente de Modrinth más parecido, que servirá de plantilla:
 - El divisor de instancias recientes no se arrastra (la cantidad es automática).
 - Las páginas compartidas (Servidores, Skins, Capturas, Mundos, Registros, Proyecto, Ajustes, diálogos) ya siguen la fórmula (`mr-shared.css`, `mr-pages.css`); Servidores tiene los filtros en la barra derecha. Falta que la página de proyecto lleve su información (compatibilidad, enlaces, creadores, detalles) en la barra derecha, como Modrinth, y rediseñar la bienvenida.
 - No hay barra de carga bajo la barra de título ni botón para ocultar la barra derecha.
+
+### Sobre el main de Havi (diciembre)
+
+El layout se volvió a aplicar sobre el main actual de havihub/HaviHub (los 37 commits del 1 al 10 de diciembre). Lo que Havi sumó se conserva y lleva el estilo de este layout:
+
+- **Barra izquierda**: Descubrir y Explorar como botones propios, Reportar errores (rojo) y Ayuda en el pie, marcas del tour; en ventanas bajas las instancias recientes se ajustan al alto que queda.
+- **Biblioteca**: Filtrar (botón con contador cuando hay filtros), tamaño de tarjetas (`TileSize`, la rejilla usa `--tile-k`), Nuevo grupo con su diálogo, Importar.
+- **Perfil**: Actualizar modpack como botón base xl junto a Jugar, aviso de respaldo como Admonition de advertencia, pestaña Consola.
+- **Contenido**: Fijar versión (selección y menú de la fila, candado junto a la versión), órdenes nuevos, Recargar como botón de icono (con el giro y el aviso de Havi).
+- **Explorar / Descubrir**: etiqueta de cliente/servidor, etiquetas con color por cargador y "+N", orden que llega desde "Ver más", "Ocultar ya descargados" guardado en la configuración, aviso de servicios caídos; las pestañas de Descubrir usan los iconos de tipo de Modrinth.
+- **Servidores**: los órdenes de Havi en la variante Modrinth.
+- El adorno de temporada de la barra izquierda y la etiqueta "Antes: v" de Contenido ya no existen en el main de Havi, así que sus estilos se quitaron.

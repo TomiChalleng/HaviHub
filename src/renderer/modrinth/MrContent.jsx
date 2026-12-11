@@ -379,7 +379,7 @@ export default function MrContent({ instance }) {
           {checking ? <Spinner size={IC.s5} /> : <Icon name="download" size={IC.s5} />}
           {updatable.length ? t('Actualizar todo ({n})', { n: updatable.length }) : t('Actualizar todo')}
         </button>
-        <RefreshButton variant="text" className="mr-textbtn" size={IC.s5} label={t('Recargar')} onRefresh={() => Promise.all([reload(), check(true)]).then(([, r]) => r)} describe={updatesFound} />
+        <RefreshButton className="mr-icon-btn quiet" size={IC.s5} title={t('Recargar')} onRefresh={() => Promise.all([reload(), check(true)]).then(([, r]) => r)} describe={updatesFound} />
       </div>
       {filter === 'datapacks' ? (
         <div className="mr-ct-world">
