@@ -444,14 +444,6 @@ function DiscoverServers() {
     setCats([]);
     setOnline(true);
   };
-  const SORTS = [
-    { value: 'relevance', label: t('Relevancia') },
-    { value: 'plays', label: t('Más jugados') },
-    { value: 'online', label: t('Más jugadores ahora') },
-    { value: 'follows', label: t('Más seguidos') },
-    { value: 'newest', label: t('Más nuevos') },
-    { value: 'updated', label: t('Actualizados recientemente') },
-  ];
   const KINDS = [
     { value: 'vanilla', label: t('Vanilla') },
     { value: 'modpack', label: t('Con modpack') },
@@ -499,7 +491,7 @@ function DiscoverServers() {
         setQuery={setQuery}
         sort={sort}
         setSort={setSort}
-        sorts={SORTS}
+        sorts={SERVER_SORTS()}
         countText={countText}
         filtersOn={filtersOn}
         clearFilters={clearFilters}
@@ -630,7 +622,6 @@ function MrServerBrowse({ query, setQuery, sort, setSort, sorts, countText, filt
         <span className="muted">{countText}</span>
       </div>
       {body}
-      <p className="mr-srv-source muted">{t('Lista de servidores de Modrinth')}</p>
       <SidebarPortal>{filters}</SidebarPortal>
     </div>
   );

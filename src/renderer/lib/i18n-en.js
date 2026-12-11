@@ -1841,7 +1841,6 @@ export default {
  "No se pudo eliminar por completo la carpeta del perfil: cierra los programas que la estén usando e inténtalo de nuevo": "The profile's folder could not be fully deleted: close the programs using it and try again",
  "No se pudo leer la versión instalada del modpack, así que no se puede actualizar sin riesgo": "The installed version of the modpack could not be read, so it can't be updated safely",
  "No se sabe qué versión del modpack tiene este perfil, así que no se puede actualizar sin riesgo": "It isn't known which version of the modpack this profile has, so it can't be updated safely",
- "Nueva": "New",
  "Para confirmar, escribe el nombre del perfil: {name}": "To confirm, type the profile's name: {name}",
  "Para confirmar, escribe {word}": "To confirm, type {word}",
  "Reinstalar {v}": "Reinstall {v}",

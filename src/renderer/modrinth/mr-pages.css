@@ -198,11 +198,6 @@ html[data-layout='modrinth'] .srv-row .known-ip {
 .mr-srv .proj-list {
   margin-top: 0.25rem;
 }
-.mr-srv-source {
-  margin: 0.5rem 0 0;
-  text-align: center;
-  font-size: 0.875rem;
-}
 
 /* ------------------------------------------------------------ compact lists (world/WorldItem.vue, InstanceItem.vue) */
 html[data-layout='modrinth'] .world-list,
