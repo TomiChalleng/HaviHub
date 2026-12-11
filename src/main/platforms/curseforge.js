@@ -186,6 +186,9 @@ const client = {
         donations: [],
       },
       license: '',
+      // who made it (the project page's "Creadores")
+      members: (m.authors || []).filter((a) => a && a.name).map((a, i) => ({ name: a.name, role: '', avatar: a.avatarUrl || null, owner: i === 0, url: a.url || null })),
+      published: m.dateCreated || null,
     };
   },
 

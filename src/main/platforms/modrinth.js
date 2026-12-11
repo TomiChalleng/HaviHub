@@ -95,10 +95,16 @@ const client = {
   async project(id) {
     const p = await http.getJson(`${BASE}/project/${encodeURIComponent(id)}`);
     let author = '';
+    let members = [];
     try {
-      const members = await http.getJson(`${BASE}/project/${encodeURIComponent(id)}/members`);
-      const owner = (members || []).find((m) => m.role === 'Owner' || m.is_owner) || (members || [])[0];
+      const list = (await http.getJson(`${BASE}/project/${encodeURIComponent(id)}/members`)) || [];
+      const owner = list.find((m) => m.role === 'Owner' || m.is_owner) || list[0];
       author = owner && owner.user ? owner.user.username : '';
+      // who made it (the project page's "Creadores"), the owner first
+      members = list
+        .filter((m) => m.user && m.user.username)
+        .map((m) => ({ name: m.user.username, role: m.role || '', avatar: m.user.avatar_url || null, owner: Boolean(m.is_owner || m.role === 'Owner'), url: `https://modrinth.com/user/${encodeURIComponent(m.user.username)}` }))
+        .sort((a, b) => Number(b.owner) - Number(a.owner));
     } catch {
       /* optional */
     }
@@ -116,6 +122,9 @@ const client = {
         donations: (p.donation_urls || []).map((d) => ({ platform: d.platform, url: d.url })),
       },
       license: p.license ? p.license.name || p.license.id : '',
+      licenseUrl: (p.license && p.license.url) || null,
+      members,
+      published: p.published || null,
       versionIds: p.versions || [],
     };
   },

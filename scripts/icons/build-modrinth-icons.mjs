@@ -157,6 +157,18 @@ const MAP = {
   unknown: ['unknown'],
   ban: ['ban'],
   bug: ['bug'],
+  // the project page's sidebar (ProjectSidebarLinks / Creators / Details)
+  crown: ['crown'],
+  bookText: ['book-text'],
+  wiki: ['wiki'],
+  issues: ['issues'],
+  version: ['version'],
+  organization: ['organization'],
+  heartHandshake: ['heart-handshake'],
+  discord: ['../external/discord'],
+  kofi: ['../external/kofi'],
+  patreon: ['../external/patreon'],
+  paypal: ['../external/paypal'],
 };
 
 // keep these attributes of the <svg> element when they differ from Lucide's

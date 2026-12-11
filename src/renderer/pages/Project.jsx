@@ -12,6 +12,9 @@ import { useInstalled, isInstalled, useInstaller } from './browseShared.jsx';
 import BrandLogo from '../components/BrandLogo.jsx';
 import { typeAllowed, modLoadersFor, versionCompatible } from '../../shared/compat.js';
 import { SafeImg } from '../lib/images.jsx';
+import { MrProjectHead, MrProjectSidebar } from '../modrinth/MrProject.jsx';
+import { MrTabs } from '../modrinth/MrInstance.jsx';
+import { IC } from '../modrinth/mrsize.js';
 
 export default function Project() {
   const app = useApp();
@@ -119,9 +122,53 @@ export default function Project() {
 
   const inst = instance && isInstalled(installed, p);
   const key = `${p.source}:${p.id}`;
+  const mr = app.config && app.config.layout === 'modrinth';
+  const seeAlso = () => app.navigate({ ...route, source: route.alsoOn.source, id: route.alsoOn.id, alsoOn: { source: p.source, id: p.id } });
+  const installNow = () => install(p, { instanceId: instance ? instance.id : undefined, world: route.world });
+  const installLabel = p.type === 'modpack' ? t('Instalar modpack') : compat.ok === false ? t('No compatible') : instance ? t('Instalar en {name}', { name: instance.name }) : t('Instalar…');
+  const tabs = [
+    { value: 'description', label: t('Descripción') },
+    { value: 'versions', label: t('Versiones') },
+    { value: 'gallery', label: t('Galería'), count: p.gallery ? p.gallery.length : 0 },
+  ];
 
   return (
-    <div className="page project-page">
+    <div className={`page project-page ${mr ? 'mr-proj' : ''}`}>
+      {mr ? (
+        <>
+          {/* Modrinth: the information goes to the right sidebar, the actions to the header */}
+          <MrProjectSidebar p={p} alsoOn={route.alsoOn} onAlsoOn={seeAlso} />
+          <MrProjectHead p={p}>
+            {inst ? (
+              <button className="mr-btn xl" disabled>
+                <Icon name="check" size={IC.s6} />
+                {t('Instalado')}
+              </button>
+            ) : (
+              <span data-tip={compat.reason || undefined}>
+                <button className="mr-btn xl brand" disabled={compat.ok === false || compat.ok === null || busy.has(key)} onClick={installNow}>
+                  {busy.has(key) || compat.ok === null ? <Spinner size={IC.s6} /> : <Icon name={compat.ok === false ? 'lock' : 'download'} size={IC.s6} />}
+                  {installLabel}
+                </button>
+              </span>
+            )}
+            {p.type === 'modpack' && !inst ? (
+              <button className="mr-btn xl" disabled={busy.has(key)} data-tip={t('Elige qué mods, resource packs y shaders instalar')} onClick={() => install(p, { customize: true })}>
+                <Icon name="listOptions" size={IC.s6} />
+                {t('Elegir contenido…')}
+              </button>
+            ) : null}
+          </MrProjectHead>
+          {compat.ok === false && !inst ? (
+            <div className="mr-admonition warning">
+              <Icon name="lock" size={IC.s6} />
+              <span>{compat.reason}</span>
+            </div>
+          ) : null}
+          <MrTabs value={tab} onChange={setTab} tabs={tabs.filter((x) => x.value !== 'gallery' || x.count).map(({ value, label }) => ({ value, label }))} />
+        </>
+      ) : (
+        <>
       <button className="back-link" onClick={app.back}>
         <Icon name="arrowLeft" size={18} />
         {t('Volver')}
@@ -201,15 +248,9 @@ export default function Project() {
           </p>
         ) : null}
       </div>
-      <Tabs
-        value={tab}
-        onChange={setTab}
-        tabs={[
-          { value: 'description', label: t('Descripción') },
-          { value: 'versions', label: t('Versiones') },
-          { value: 'gallery', label: t('Galería'), count: p.gallery ? p.gallery.length : 0 },
-        ]}
-      />
+      <Tabs value={tab} onChange={setTab} tabs={tabs} />
+        </>
+      )}
       <div className="project-body">
         {tab === 'description' ? (
           <div

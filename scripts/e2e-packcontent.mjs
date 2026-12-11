@@ -53,8 +53,8 @@ for (const layout of ['curseforge', 'modrinth']) {
     } else {
       await page.locator('.mr-pop-card', { hasText: 'Fabulously' }).first().click();
     }
-    await page.waitForSelector('.project-head');
-    await page.locator('.project-actions button', { hasText: 'Elegir contenido' }).click();
+    await page.waitForSelector('.project-head, .mr-proj-head');
+    await page.locator('.project-actions button, .mr-proj-actions button', { hasText: 'Elegir contenido' }).click();
     await page.waitForSelector('.mp-row');
     await page.waitForTimeout(500);
     const rows = await page.locator('.mp-row').count();

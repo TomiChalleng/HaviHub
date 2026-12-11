@@ -243,7 +243,15 @@ try {
     await page.waitForSelector('.mr-result', { timeout: 15000 });
     await cap('06-add-content', 900);
     await page.locator('.mr-result').first().click();
-    await page.waitForSelector('.project-head', { timeout: 15000 });
+    await page.waitForSelector('.mr-proj-head', { timeout: 15000 });
+    // as in Modrinth: the project's information in the right sidebar
+    await page.waitForSelector('.mr-sidebar-slot .mr-proj-side');
+    const side = await page.locator('.mr-sidebar-slot .mr-proj-side-title').allTextContents();
+    console.log('project sidebar:', side.join(' | '));
+    for (const h of ['Compatibilidad', 'Enlaces', 'Creadores', 'Detalles']) if (!side.includes(h)) throw new Error(`the project sidebar has no "${h}"`);
+    if (await page.locator('.mr-sidebar-default').isVisible()) throw new Error('the default sidebar still shows on the project page');
+    const versions = await page.locator('.mr-proj-compat .mr-chip').allTextContents();
+    console.log('compatibility:', versions.join(', '));
     await cap('07-project', 900);
   }
 

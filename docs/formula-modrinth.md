@@ -348,6 +348,8 @@ Tres hojas, en este orden (`src/renderer/main.jsx`):
 Los filtros de la barra derecha están en `modrinth/MrFilters.jsx` (los usan Descubrir y
 Servidores). Servidores tiene una variante Modrinth (`MrServerBrowse` en `pages/Servers.jsx`) con
 la búsqueda y el orden arriba y los filtros en la barra derecha.
+La página de proyecto usa `modrinth/MrProject.jsx` (cabecera y barra derecha, sus estilos al final de
+`mr-pages.css`); las versiones del juego se agrupan en rangos con `src/shared/versionRanges.js`.
 
 Recetas por pantalla:
 
