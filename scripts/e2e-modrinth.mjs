@@ -342,8 +342,8 @@ try {
     // a link to a project on Modrinth or CurseForge opens that project here, inside Havi Hub
     for (const [label, title] of [['Sodium (Modrinth)', 'Sodium'], ['Fabric API (CurseForge)', 'Fabric API']]) {
       await page.locator('.mr-social-link', { hasText: label }).click();
-      await page.waitForSelector('.project-titles', { timeout: 15000 });
-      const shown = await page.locator('.project-titles').innerText();
+      await page.waitForSelector('.mr-proj-head-text', { timeout: 15000 });
+      const shown = await page.locator('.mr-proj-head-text').innerText();
       if (!shown.includes(title)) throw new Error(`"${label}" should open ${title} here, got: ${shown.slice(0, 60)}`);
       console.log('linktree →', label, '→ project page:', shown.split('\n')[0]);
       await page.evaluate(() => document.querySelector('[aria-label="Inicio"]').click());
